@@ -117,6 +117,15 @@ T3 take the foreground, and `Ctrl+Shift+O` for New Thread, sent only once T3 is 
 - T3's database schema and the usage endpoint are undocumented, so an update to either can break the keys.
 - Usage for tools other than Claude appears only if T3 caches it.
 
+## Roadmap
+
+Planned, not yet available. Released changes are in the [changelog](CHANGELOG.md).
+
+- Interactive `install.sh` for differences between setups
+- Optional "order by" setting
+- Setting to show only pinned sessions
+- Setting to ignore a workspace
+
 ## Troubleshooting
 
 | Problem | Try |
@@ -139,6 +148,7 @@ com.bremade.agentdeck.sdPlugin/   the plugin: manifest, bin/, imgs/, ui/
 profile/                          generator and the generated MK.2 profile
 install.sh                        copies the plugin into Stream Deck
 test.js                           tests
+CHANGELOG.md                      changes per version
 ```
 
 No dependencies and no build step. Edit, run `./install.sh`, restart Stream Deck.
