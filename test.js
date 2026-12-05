@@ -53,9 +53,9 @@ test('context use comes from the active provider thread and draws as a bar', () 
   });
   assert.deepStrictEqual(out.map((t) => t.context).sort(), [0.25, undefined]);
   const face = (context) => sessionKey({ state: 'done', project: 'p', provider: 'claudeAgent', context });
-  assert.match(face(0.25), /y="134" width="25"/);
+  assert.match(face(0.25), /y="128" width="25"/);
   assert.match(face(0.95), /width="95" height="6" rx="3" fill="#ff6b70"/);
-  assert.doesNotMatch(face(undefined), /y="134"/);
+  assert.doesNotMatch(face(undefined), /y="128"/);
 });
 
 test('the amber key shows the pending question, but not under an approval', () => {

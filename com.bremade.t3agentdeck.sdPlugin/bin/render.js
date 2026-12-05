@@ -96,7 +96,7 @@ const warnColor = (pct) => (pct >= 90 ? STATE_COLOR.failed : pct >= 70 ? STATE_C
 // how full the context window is, along the bottom edge; inset because the key glass rounds off the corners
 function contextBar(fraction, color) {
   if (fraction === undefined) return '';
-  const bar = (width, fill, opacity) => `<rect x="22" y="134" width="${width}" height="6" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
+  const bar = (width, fill, opacity) => `<rect x="22" y="128" width="${width}" height="6" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
   return bar(100, '#ffffff', 0.14) + bar(Math.max(6, Math.round(100 * fraction)), warnColor(Math.round(100 * fraction)) ?? color, 1);
 }
 
@@ -139,8 +139,8 @@ function sessionKey(session, { now = Date.now() } = {}) {
       text(38, 62, 18, color, label, { weight: 600 }) +
       // a bright clock is running, a dim one is paused
       text(11, 104, time.length > 6 ? 31 : 37, session.state === 'working' ? INK.primary : INK.muted, time, { weight: 600 }) +
-      mark(agent, 20, 119, agent.accent) +
-      text(34, 125, 17, agent.accent, clip(session.model ?? agent.name, 12)) +
+      mark(agent, 20, 116, agent.accent) +
+      text(34, 122, 17, agent.accent, clip(session.model ?? agent.name, 12)) +
       contextBar(session.context, agent.accent),
     agent,
   );
