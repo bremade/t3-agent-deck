@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds agent-deck.streamDeckProfile, the pre-filled page for a 15-key Stream Deck MK.2."""
+"""Builds agent-deck.streamDeckProfile, the pre-filled pages for a 15-key Stream Deck MK.2."""
 import json
 import pathlib
 import uuid
@@ -31,33 +31,56 @@ def key(slot, action, name, settings):
     }
 
 
+def page_key(slot, direction):
+    """Stream Deck's own page switcher; direction is "previous" or "next"."""
+    return {
+        "ActionID": uid(f"{direction}/{slot}"),
+        "LinkedTitle": True,
+        "Name": f"{direction.title()} Page",
+        "Plugin": {"Name": "Pages", "UUID": "com.elgato.streamdeck.page", "Version": "1.0"},
+        "Resources": None,
+        "Settings": {},
+        "State": 0,
+        "States": [{}],
+        "UUID": f"com.elgato.streamdeck.page.{direction}",
+    }
+
+
 def layout():
-    """Keys by "column,row": overview, 11 session slots, new thread, then the two usage gauges."""
-    cells = [f"{column},{row}" for row in range(3) for column in range(5)]
-    keys = {cells[0]: key(cells[0], "overview", "Agent Overview", {})}
-    keys.update({slot: key(slot, "status", "T3 Agent", {}) for slot in cells[1:12]})
-    keys["2,2"] = key("2,2", "new", "New Thread", {})
-    for slot, window in (("3,2", "five_hour"), ("4,2", "seven_day")):
+    """Main page by "column,row": 9 session slots and new thread, then the switcher around overview and gauges."""
+    cells = [f"{column},{row}" for row in range(2) for column in range(5)]
+    keys = {slot: key(slot, "status", "T3 Agent", {}) for slot in cells[:9]}
+    keys["4,1"] = key("4,1", "new", "New Thread", {})
+    keys["0,2"] = page_key("0,2", "previous")
+    keys["1,2"] = key("1,2", "overview", "Agent Overview", {})
+    for slot, window in (("2,2", "five_hour"), ("3,2", "seven_day")):
         keys[slot] = key(slot, "usage", "AI Usage", {"provider": "claudeAgent", "window": window})
+    keys["4,2"] = page_key("4,2", "next")
     return keys
 
 
 def main():
     profile, page, blank = uid("profile"), uid("page"), uid("default-page")
+    # empty pages on both sides, free for your own keys; each only leads back
+    pages = {
+        uid("page-before"): {"4,2": page_key("4,2", "next")},
+        page: layout(),
+        uid("page-after"): {"0,2": page_key("0,2", "previous")},
+    }
     root = f"Profiles/{profile.upper()}.sdProfile"
     files = {
         "package.json": {"AppVersion": "7.6.1.23033", "DeviceModel": MODEL, "DeviceSettings": None, "FormatVersion": 1,
                          "OSType": "Windows", "OSVersion": "10.0.26200", "RequiredPlugins": [PLUGIN]},
         f"{root}/manifest.json": {"Device": {"Model": MODEL, "UUID": ""}, "Name": "Agent Deck",
-                                  "Pages": {"Current": str(uuid.UUID(int=0)), "Default": blank, "Pages": [page]},
+                                  "Pages": {"Current": page, "Default": blank, "Pages": list(pages)},
                                   "Version": "3.0"},
-        f"{root}/Profiles/{page.upper()}/manifest.json": {
-            "Controllers": [{"Actions": layout(), "Type": "Keypad"}], "Icon": "", "Name": ""},
+        **{f"{root}/Profiles/{p.upper()}/manifest.json": {
+            "Controllers": [{"Actions": keys, "Type": "Keypad"}], "Icon": "", "Name": ""} for p, keys in pages.items()},
         f"{root}/Profiles/{blank.upper()}/manifest.json": {
             "Controllers": [{"Actions": None, "Type": "Keypad"}], "Icon": "", "Name": ""},
     }
     folders = ["Profiles/", f"{root}/", f"{root}/Images/", f"{root}/Profiles/"]
-    for p in (page, blank):
+    for p in (*pages, blank):
         folders += [f"{root}/Profiles/{p.upper()}/", f"{root}/Profiles/{p.upper()}/Images/"]
     with zipfile.ZipFile(HERE / "agent-deck.streamDeckProfile", "w") as z:
         for name in folders:
