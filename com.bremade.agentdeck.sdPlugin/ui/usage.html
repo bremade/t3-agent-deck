@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 12px; background: #2d2d2d; color: #d8d8d8; font: 12px "Segoe UI", sans-serif; }
+  label { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  select { flex: 1; background: #3d3d3d; color: inherit; border: 1px solid #555; padding: 4px; }
+</style>
+</head>
+<body>
+<label>AI tool <select id="provider"></select></label>
+<label>Limit <select id="window">
+  <option value="five_hour">Session (5 h)</option>
+  <option value="seven_day">Weekly</option>
+</select></label>
+<script>
+  function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+    const select = document.getElementById('provider');
+    const limit = document.getElementById('window');
+    const settings = { provider: 'claudeAgent', window: 'five_hour', ...JSON.parse(actionInfo).payload.settings };
+    limit.value = settings.window;
+    const ws = new WebSocket('ws://127.0.0.1:' + port);
+    const send = (msg) => ws.send(JSON.stringify(msg));
+    ws.onopen = () => {
+      send({ event: registerEvent, uuid });
+      send({ event: 'sendToPlugin', action: JSON.parse(actionInfo).action, context: uuid, payload: {} });
+    };
+    ws.onmessage = ({ data }) => {
+      const { event, payload } = JSON.parse(data);
+      if (event !== 'sendToPropertyInspector') return;
+      select.replaceChildren(...payload.providers.map((p) => new Option(p.name, p.id, false, p.id === settings.provider)));
+    };
+    const save = () => {
+      Object.assign(settings, { provider: select.value || settings.provider, window: limit.value });
+      send({ event: 'setSettings', context: uuid, payload: settings });
+    };
+    select.onchange = save;
+    limit.onchange = save;
+  }
+</script>
+</body>
+</html>
