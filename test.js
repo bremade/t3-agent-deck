@@ -3,10 +3,10 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { deriveThreads, modelLabel, modelName, parseClaudeUsage, terminalClock, terminalSessions } = require('./com.bremade.agentdeck.sdPlugin/bin/bridge.js');
-const { sessionKey, overviewKey, usageKey, newKey, duration } = require('./com.bremade.agentdeck.sdPlugin/bin/render.js');
-const { assignSlots, urgent } = require('./com.bremade.agentdeck.sdPlugin/bin/slots.js');
-const { bridgeCommand, opener } = require('./com.bremade.agentdeck.sdPlugin/bin/platform.js');
+const { deriveThreads, modelLabel, modelName, parseClaudeUsage, terminalClock, terminalSessions } = require('./com.bremade.t3agentdeck.sdPlugin/bin/bridge.js');
+const { sessionKey, overviewKey, usageKey, newKey, duration } = require('./com.bremade.t3agentdeck.sdPlugin/bin/render.js');
+const { assignSlots, urgent } = require('./com.bremade.t3agentdeck.sdPlugin/bin/slots.js');
+const { bridgeCommand, opener } = require('./com.bremade.t3agentdeck.sdPlugin/bin/platform.js');
 
 const at = (time) => `2026-01-01T${time}Z`;
 const thread = (id, payload = {}) => ({ thread_id: id, project_id: 'p', title: id, payload_json: JSON.stringify(payload) });
@@ -83,7 +83,7 @@ test('terminal clock pauses while blocked and stops when idle', () => {
 });
 
 test('terminal sessions: only live interactive CLI ones, with the model from the transcript', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agentdeck-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 't3agentdeck-'));
   const dir = path.join(root, 'sessions');
   fs.mkdirSync(dir);
   fs.mkdirSync(path.join(root, 'projects', '-home-x-web-app'), { recursive: true });
@@ -192,7 +192,7 @@ test('without config.json the bridge runs on this machine; Windows checks termin
   assert.deepStrictEqual(bridgeCommand({})[0], process.execPath);
   assert.deepStrictEqual(['win32', 'darwin', 'linux'].map(opener), ['explorer.exe', 'open', 'xdg-open']);
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agentdeck-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 't3agentdeck-'));
   const session = { kind: 'interactive', entrypoint: 'cli', cwd: '/x/app', status: 'idle', startedAt: 1, procStart: '134402774568980098' };
   fs.writeFileSync(path.join(dir, 'live.json'), JSON.stringify({ ...session, sessionId: 'live', pid: process.pid }));
   fs.writeFileSync(path.join(dir, 'gone.json'), JSON.stringify({ ...session, sessionId: 'gone', pid: 2 ** 30 }));

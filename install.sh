@@ -3,7 +3,7 @@
 # or in a terminal on macOS, Windows (Git Bash) or Linux (OpenDeck).
 set -euo pipefail
 cd "$(dirname "$0")"
-name=com.bremade.agentdeck.sdPlugin
+name=com.bremade.t3agentdeck.sdPlugin
 log() { echo "[install] $*"; }
 fail() { echo "[install] ERROR: $*" >&2; exit 1; }
 trap 'echo "[install] ERROR: line $LINENO failed: $BASH_COMMAND" >&2' ERR
@@ -43,7 +43,7 @@ esac
 
 # Stream Deck only learns about new actions on restart, so a profile using them cannot be imported before that
 restart_first=
-grep -qs "com.bremade.agentdeck.new" "$target/manifest.json" || restart_first=1
+grep -qs "com.bremade.t3agentdeck.new" "$target/manifest.json" || restart_first=1
 
 log "Copying plugin files to $target"
 mkdir -p "$target"
@@ -62,26 +62,26 @@ else
 fi
 
 if [ "$mode" = opendeck ]; then
-  log "Done. Restart OpenDeck and drag the Agent Deck actions onto keys."
+  log "Done. Restart OpenDeck and drag the T3 Agent Deck actions onto keys."
   exit
 fi
 
 # the import adds a new profile every time, so only offer it while none exists
-existing=$(grep -ls '"Name":"Agent Deck"' "$deck"/ProfilesV3/*/manifest.json | head -1 || true)
-if [ -n "$existing" ] && grep -qrs "com.bremade.agentdeck.overview" "$(dirname "$existing")/Profiles"; then
-  log "You already have an \"Agent Deck\" profile, leaving it as it is. For the shipped layout, delete it and run this again."
+existing=$(grep -ls '"Name":"T3 Agent Deck"' "$deck"/ProfilesV3/*/manifest.json | head -1 || true)
+if [ -n "$existing" ] && grep -qrs "com.bremade.t3agentdeck.overview" "$(dirname "$existing")/Profiles"; then
+  log "You already have a \"T3 Agent Deck\" profile, leaving it as it is. For the shipped layout, delete it and run this again."
 elif [ -n "$existing" ]; then
-  log "Your \"Agent Deck\" profile has the old layout: delete it in Stream Deck, restart Stream Deck, then run ./install.sh again"
+  log "Your \"T3 Agent Deck\" profile has the old layout: delete it in Stream Deck, restart Stream Deck, then run ./install.sh again"
 elif [ -n "$restart_first" ]; then
-  log "Restart Stream Deck, then run ./install.sh again to import the \"Agent Deck\" profile"
+  log "Restart Stream Deck, then run ./install.sh again to import the \"T3 Agent Deck\" profile"
 else
-  log "Opening the pre-filled \"Agent Deck\" profile (15-key MK.2) for import, confirm it in Stream Deck"
-  profile=profile/agent-deck.streamDeckProfile
+  log "Opening the pre-filled \"T3 Agent Deck\" profile (15-key MK.2) for import, confirm it in Stream Deck"
+  profile=profile/t3-agent-deck.streamDeckProfile
   if [ "$mode" = wsl ]; then
     tmp=$(windows_dir TEMP)
     cp "$profile" "$tmp/"
     # explorer.exe exits 1 even when it worked
-    explorer.exe "$(wslpath -w "$tmp/agent-deck.streamDeckProfile")" || true
+    explorer.exe "$(wslpath -w "$tmp/t3-agent-deck.streamDeckProfile")" || true
   elif [ "$system" = Darwin ]; then
     open "$profile"
   else

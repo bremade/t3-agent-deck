@@ -1,4 +1,4 @@
-# Agent Deck
+# T3 Agent Deck
 
 Your coding agents and AI usage limits on Stream Deck keys. A Stream Deck plugin for
 [T3 Code](https://github.com/pingdotgg/t3code) on Windows (native or WSL backend), macOS and, through
@@ -71,7 +71,7 @@ reads the machine Stream Deck runs on.
 ### Profile
 
 On a 15-key MK.2, run `./install.sh` **a second time** after the restart and confirm the import of the pre-filled
-**Agent Deck** profile. Its main page:
+**T3 Agent Deck** profile. Its main page:
 
 | | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
@@ -82,10 +82,10 @@ On a 15-key MK.2, run `./install.sh` **a second time** after the restart and con
 The bottom row switches pages. There is an empty page on each side for your own keys, with only the key leading back.
 Put **T3 Agent** keys on one page only: another page of them would repeat the same sessions.
 
-On any other model, and in OpenDeck, drag the actions from the **Agent Deck** category onto keys yourself. Each
+On any other model, and in OpenDeck, drag the actions from the **T3 Agent Deck** category onto keys yourself. Each
 **AI Usage** key has two settings: the AI tool and the limit (Session or Weekly).
 
-An existing Agent Deck profile is never overwritten. The profile was made on Windows; importing it on macOS is
+An existing T3 Agent Deck profile is never overwritten. The profile was made on Windows; importing it on macOS is
 untested.
 
 ### Update
@@ -99,7 +99,7 @@ Then restart Stream Deck. Also run `./install.sh` again after upgrading or movin
 
 ### Uninstall
 
-Quit Stream Deck, delete the `com.bremade.agentdeck.sdPlugin` folder, start it again and delete the **Agent Deck**
+Quit Stream Deck, delete the `com.bremade.t3agentdeck.sdPlugin` folder, start it again and delete the **T3 Agent Deck**
 profile. The folder is in:
 
 - Windows: `%APPDATA%\Elgato\StreamDeck\Plugins\`
@@ -159,19 +159,19 @@ Planned, not yet available. Released changes are in the [changelog](CHANGELOG.md
 |---|---|
 | `install.sh` says it was installed for WSL | Run it inside that distro (`wsl -d <distro>`), not in Git Bash. |
 | `Stream Deck plugin folder not found` | Install and start Stream Deck or OpenDeck once. |
-| No Agent Deck actions | Quit Stream Deck from the tray (closing the window is not enough) and start it. |
+| No T3 Agent Deck actions | Quit Stream Deck from the tray (closing the window is not enough) and start it. |
 | Overview says Offline | Start T3 Code, and check that you installed where its backend runs. With WSL, run `./install.sh` again after a Node upgrade. |
 | Agent keys stay dark | Dark means no session for that key. |
 | A key switches the thread but T3 stays behind, or New Thread fails | `focus.log` in the installed plugin folder says why. |
 | Gauge says `No data` or `… old` | Sign in to Claude Code next to T3's backend; after rate limiting the plugin waits before asking again. |
 
-To see what the bridge reads, run `node com.bremade.agentdeck.sdPlugin/bin/bridge.js` where T3 runs (Ctrl+C stops it). The
+To see what the bridge reads, run `node com.bremade.t3agentdeck.sdPlugin/bin/bridge.js` where T3 runs (Ctrl+C stops it). The
 output contains your project names, so redact it before pasting it into an issue.
 
 ## Development
 
 ```
-com.bremade.agentdeck.sdPlugin/   the plugin: manifest, bin/, imgs/, ui/
+com.bremade.t3agentdeck.sdPlugin/   the plugin: manifest, bin/, imgs/, ui/
 profile/                          generator and the generated MK.2 profile
 docs/                             generator for the picture of the keys
 install.sh                        copies the plugin into Stream Deck

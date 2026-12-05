@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Builds agent-deck.streamDeckProfile, the pre-filled pages for a 15-key Stream Deck MK.2."""
+"""Builds t3-agent-deck.streamDeckProfile, the pre-filled pages for a 15-key Stream Deck MK.2."""
 import json
 import pathlib
 import uuid
 import zipfile
 
 HERE = pathlib.Path(__file__).parent
-PLUGIN = "com.bremade.agentdeck"
+PLUGIN = "com.bremade.t3agentdeck"
 MODEL = "20GBA9901"  # MK.2, 5 columns x 3 rows
 
 
@@ -21,7 +21,7 @@ def key(slot, action, name, settings):
         "ActionID": uid(slot),
         "LinkedTitle": True,
         "Name": name,
-        "Plugin": {"Name": "Agent Deck", "UUID": PLUGIN, "Version": version},
+        "Plugin": {"Name": "T3 Agent Deck", "UUID": PLUGIN, "Version": version},
         "Resources": None,
         "Settings": settings,
         "State": 0,
@@ -71,7 +71,7 @@ def main():
     files = {
         "package.json": {"AppVersion": "7.6.1.23033", "DeviceModel": MODEL, "DeviceSettings": None, "FormatVersion": 1,
                          "OSType": "Windows", "OSVersion": "10.0.26200", "RequiredPlugins": [PLUGIN]},
-        f"{root}/manifest.json": {"Device": {"Model": MODEL, "UUID": ""}, "Name": "Agent Deck",
+        f"{root}/manifest.json": {"Device": {"Model": MODEL, "UUID": ""}, "Name": "T3 Agent Deck",
                                   "Pages": {"Current": page, "Default": blank, "Pages": list(pages)},
                                   "Version": "3.0"},
         **{f"{root}/Profiles/{p.upper()}/manifest.json": {
@@ -82,7 +82,7 @@ def main():
     folders = ["Profiles/", f"{root}/", f"{root}/Images/", f"{root}/Profiles/"]
     for p in (*pages, blank):
         folders += [f"{root}/Profiles/{p.upper()}/", f"{root}/Profiles/{p.upper()}/Images/"]
-    with zipfile.ZipFile(HERE / "agent-deck.streamDeckProfile", "w") as z:
+    with zipfile.ZipFile(HERE / "t3-agent-deck.streamDeckProfile", "w") as z:
         for name in folders:
             z.writestr(zipfile.ZipInfo(name), "")
         for name, body in files.items():

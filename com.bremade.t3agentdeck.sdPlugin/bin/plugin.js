@@ -7,9 +7,9 @@ const { sessionKey, overviewKey, usageKey, newKey, blankKey } = require('./rende
 const { assignSlots, urgent } = require('./slots.js');
 const { bridgeCommand, opener, MAC_NEW_CHAT } = require('./platform.js');
 
-const STATUS = 'com.bremade.agentdeck.status';
-const OVERVIEW = 'com.bremade.agentdeck.overview';
-const NEW_THREAD = 'com.bremade.agentdeck.new';
+const STATUS = 'com.bremade.t3agentdeck.status';
+const OVERVIEW = 'com.bremade.t3agentdeck.overview';
+const NEW_THREAD = 'com.bremade.t3agentdeck.new';
 
 const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
 let config = {};

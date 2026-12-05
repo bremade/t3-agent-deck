@@ -1,7 +1,7 @@
 // Draws every key face with made-up data into keys.svg, the README's picture: node docs/make_keys.js
 const fs = require('node:fs');
 const path = require('node:path');
-const { sessionKey, overviewKey, usageKey, newKey, blankKey } = require('../com.bremade.agentdeck.sdPlugin/bin/render.js');
+const { sessionKey, overviewKey, usageKey, newKey, blankKey } = require('../com.bremade.t3agentdeck.sdPlugin/bin/render.js');
 
 const now = Date.parse('2026-01-01T12:00:00Z');
 const inMin = (min) => new Date(now + min * 60_000).toISOString();

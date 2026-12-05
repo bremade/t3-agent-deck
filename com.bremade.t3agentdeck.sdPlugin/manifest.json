@@ -1,12 +1,12 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
-  "Name": "Agent Deck",
-  "UUID": "com.bremade.agentdeck",
+  "Name": "T3 Agent Deck",
+  "UUID": "com.bremade.t3agentdeck",
   "Version": "0.4.0.0",
   "Author": "bremade",
   "URL": "https://github.com/bremade/t3-agent-deck",
   "Description": "Your T3 Code agents and AI usage limits on your keys.",
-  "Category": "Agent Deck",
+  "Category": "T3 Agent Deck",
   "CategoryIcon": "imgs/agent",
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
@@ -19,7 +19,7 @@
   ],
   "Actions": [
     {
-      "UUID": "com.bremade.agentdeck.overview",
+      "UUID": "com.bremade.t3agentdeck.overview",
       "Name": "Agent Overview",
       "Tooltip": "How many agents are open, working and blocked. Press to open the most urgent thread.",
       "Icon": "imgs/overview",
@@ -28,7 +28,7 @@
       "States": [{ "Image": "imgs/overview", "ShowTitle": false }]
     },
     {
-      "UUID": "com.bremade.agentdeck.status",
+      "UUID": "com.bremade.t3agentdeck.status",
       "Name": "T3 Agent",
       "Tooltip": "One agent session: project, state, working time and model. Press to open its thread in T3 Code.",
       "Icon": "imgs/agent",
@@ -37,7 +37,7 @@
       "States": [{ "Image": "imgs/agent", "ShowTitle": false }]
     },
     {
-      "UUID": "com.bremade.agentdeck.usage",
+      "UUID": "com.bremade.t3agentdeck.usage",
       "Name": "AI Usage",
       "Tooltip": "Gauge for one usage limit of an AI tool: session (5h) or weekly.",
       "Icon": "imgs/usage",
@@ -47,7 +47,7 @@
       "States": [{ "Image": "imgs/usage", "ShowTitle": false }]
     },
     {
-      "UUID": "com.bremade.agentdeck.new",
+      "UUID": "com.bremade.t3agentdeck.new",
       "Name": "New Thread",
       "Tooltip": "Bring T3 Code to the front and start a new chat.",
       "Icon": "imgs/new",
