@@ -93,11 +93,11 @@ function until(ms) {
 
 const warnColor = (pct) => (pct >= 90 ? STATE_COLOR.failed : pct >= 70 ? STATE_COLOR.needs : null);
 
-// how full the context window is, along the bottom edge
+// how full the context window is, along the bottom edge; inset because the key glass rounds off the corners
 function contextBar(fraction, color) {
   if (fraction === undefined) return '';
-  const bar = (width, fill, opacity) => `<rect x="12" y="134" width="${width}" height="6" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
-  return bar(120, '#ffffff', 0.14) + bar(Math.max(6, Math.round(120 * fraction)), warnColor(Math.round(100 * fraction)) ?? color, 1);
+  const bar = (width, fill, opacity) => `<rect x="22" y="134" width="${width}" height="6" rx="3" fill="${fill}" fill-opacity="${opacity}"/>`;
+  return bar(100, '#ffffff', 0.14) + bar(Math.max(6, Math.round(100 * fraction)), warnColor(Math.round(100 * fraction)) ?? color, 1);
 }
 
 function sessionKey(session, { now = Date.now() } = {}) {
