@@ -85,7 +85,7 @@ else
   elif [ "$system" = Darwin ]; then
     open "$profile"
   else
-    explorer.exe "$(cygpath -w "$profile")" || true
+    explorer.exe "$(cygpath -wa "$profile")" || true
   fi
 fi
 
