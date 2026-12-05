@@ -79,11 +79,12 @@ for (const [title, faces] of groups) {
     const top = y + Math.floor(i / COLUMNS) * 180;
     const id = `g${n++}`;
     // every face names its gradient "g", and viewers outside Stream Deck need font fallbacks
-    body += face
-      .replace('<svg xmlns="http://www.w3.org/2000/svg"', `<svg x="${x}" y="${top}"`)
+    const drawn = face
       .replace('id="g"', `id="${id}"`)
       .replace('url(#g)', `url(#${id})`)
       .replace(/font-family="[^"]*"/g, 'font-family="Segoe UI, Helvetica, Arial, sans-serif"');
+    // rounded like the physical keys; the plugin itself draws full squares
+    body += `<g transform="translate(${x} ${top})" clip-path="url(#round)">${drawn}</g>`;
     body += label(x + 72, top + 164, 13, '#9a9da6', caption, 'middle');
   });
   y += Math.ceil(faces.length / COLUMNS) * 180;
@@ -91,5 +92,5 @@ for (const [title, faces] of groups) {
 const width = COLUMNS * 168 + 8;
 fs.writeFileSync(
   path.join(__dirname, 'keys.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y + 8}" viewBox="0 0 ${width} ${y + 8}"><rect width="100%" height="100%" rx="12" fill="#0c0c0e"/>${body}</svg>\n`,
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y + 8}" viewBox="0 0 ${width} ${y + 8}"><clipPath id="round"><rect width="144" height="144" rx="22"/></clipPath><rect width="100%" height="100%" rx="12" fill="#0c0c0e"/>${body}</svg>\n`,
 );
