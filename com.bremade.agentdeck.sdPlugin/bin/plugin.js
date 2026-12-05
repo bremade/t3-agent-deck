@@ -1,17 +1,23 @@
-// Runs on Windows inside Stream Deck. Draws keys from the JSON lines bridge.js prints inside WSL.
+// Runs inside Stream Deck. Draws keys from the JSON lines bridge.js prints, here or inside WSL.
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const { sessionKey, overviewKey, usageKey, newKey, blankKey } = require('./render.js');
 const { assignSlots, urgent } = require('./slots.js');
+const { bridgeCommand, opener, MAC_NEW_CHAT } = require('./platform.js');
 
 const STATUS = 'com.bremade.agentdeck.status';
 const OVERVIEW = 'com.bremade.agentdeck.overview';
 const NEW_THREAD = 'com.bremade.agentdeck.new';
 
 const arg = (name) => process.argv[process.argv.indexOf(name) + 1];
-const config = require(path.join(__dirname, '..', 'config.json'));
+let config = {};
+try {
+  config = require(path.join(__dirname, '..', 'config.json'));
+} catch (err) {
+  if (err.code !== 'MODULE_NOT_FOUND') throw err;
+}
 
 let snapshot = { online: false, threads: [], usage: {} };
 const keys = new Map(); // context -> { action, device, row, column, settings, image, session }
@@ -78,9 +84,19 @@ function openInT3(context, session) {
     return;
   }
   const url = `t3code://threads/${encodeURIComponent(snapshot.environmentId)}/${encodeURIComponent(session.id)}`;
-  spawn('explorer.exe', [url]).on('error', (err) => console.error(`open: ${err.message}`));
+  spawn(opener(process.platform), [url]).on('error', (err) => console.error(`open: ${err.message}`));
   // the link switches the thread but Windows leaves T3 behind other windows
-  tellFocuser('focus');
+  if (process.platform === 'win32') tellFocuser('focus');
+}
+
+function newThread(context) {
+  if (process.platform === 'win32') return tellFocuser('new');
+  // no way to press T3's shortcut on Linux
+  if (process.platform !== 'darwin') return send({ event: 'showAlert', context });
+  const script = spawn('osascript', ['-e', MAC_NEW_CHAT]);
+  script.stderr.on('data', (d) => logFocus(String(d).trim()));
+  script.on('error', (err) => logFocus(err.message));
+  script.on('close', (code) => code && send({ event: 'showAlert', context }));
 }
 
 // 'focus' brings T3 to the front; 'new' also presses its New chat shortcut, since T3 has no link for an empty thread
@@ -95,7 +111,7 @@ function sendProviders(context) {
 }
 
 function startBridge() {
-  const child = spawn('wsl.exe', ['-d', config.distro, '--exec', config.node, config.bridge], { windowsHide: true });
+  const child = spawn(...bridgeCommand(config), { windowsHide: true });
   readline.createInterface({ input: child.stdout }).on('line', (line) => {
     try {
       snapshot = JSON.parse(line);
@@ -116,7 +132,7 @@ function startBridge() {
 ws.addEventListener('open', () => {
   send({ event: arg('-registerEvent'), uuid: arg('-pluginUUID') });
   startBridge();
-  startFocuser();
+  if (process.platform === 'win32') startFocuser();
   setInterval(draw, 1000);
 });
 ws.addEventListener('message', ({ data }) => {
@@ -133,7 +149,7 @@ ws.addEventListener('message', ({ data }) => {
     const session = keys.get(context)?.session;
     if (session) openInT3(context, session);
   } else if (event === 'keyDown' && action === NEW_THREAD) {
-    tellFocuser('new');
+    newThread(context);
   } else if (event === 'keyDown' && action === OVERVIEW) {
     openInT3(context, urgent(snapshot.threads));
   } else if (event === 'didReceiveSettings' && keys.has(context)) {

@@ -1,9 +1,10 @@
-// Runs inside WSL (where T3 Code keeps its data) and prints one JSON line per change.
+// Runs where T3 Code keeps its data (this machine, or inside WSL) and prints one JSON line per change.
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const T3 = path.join(os.homedir(), '.t3');
+const T3 = process.env.T3CODE_HOME || path.join(os.homedir(), '.t3');
 const ACTIVE = ['preparing', 'queued', 'starting', 'running', 'waiting'];
 const NOT_FOR_USER = ['dynamic_tool_call', 'auth_refresh'];
 const APPROVALS = ['command', 'file-read', 'file-change', 'permission'];
@@ -116,9 +117,23 @@ function deriveThreads({ threads, runs, requests, projects, contexts = [], quest
   return sortSessions(out);
 }
 
-// field 22 of /proc/<pid>/stat; the command name before it may contain spaces
+function isRunning(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// the same value Claude Code records: field 22 of /proc/<pid>/stat on Linux, ps's start time on macOS
 function processStart(pid) {
   try {
+    if (process.platform === 'darwin') {
+      if (!isRunning(pid)) return undefined;
+      return execFileSync('/bin/ps', ['-o', 'lstart=', '-p', String(pid)], { env: { LC_ALL: 'C', TZ: 'UTC' }, encoding: 'utf8' }).trim();
+    }
+    // the command name before field 22 may contain spaces
     const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
     return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19];
   } catch {
@@ -161,7 +176,7 @@ function transcriptModel(file) {
 }
 
 /** Claude Code sessions started in a terminal. T3's own sessions have entrypoint "t3-code" and are skipped. */
-function terminalSessions(dir = path.join(CLAUDE_DIR, 'sessions'), startOf = processStart) {
+function terminalSessions(dir = path.join(CLAUDE_DIR, 'sessions'), startOf = processStart, platform = process.platform) {
   let files = [];
   try {
     files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -173,7 +188,8 @@ function terminalSessions(dir = path.join(CLAUDE_DIR, 'sessions'), startOf = pro
       const s = readJson(path.join(dir, file));
       if (s.entrypoint !== 'cli' || s.kind !== 'interactive') return [];
       // files outlive their process and pids get reused, so the start time has to match too
-      if (startOf(s.pid) !== s.procStart) return [];
+      // shortcut: Windows only checks the pid exists, so a reused one can show an ended session; compare creation times if it does
+      if (platform === 'win32' ? !isRunning(s.pid) : startOf(s.pid) !== s.procStart) return [];
       const state = CLI_STATES[s.status] ?? 'done';
       const at = s.statusUpdatedAt ?? s.startedAt;
       const transcript = path.join(dir, '..', 'projects', s.cwd.replace(/[^a-zA-Z0-9]/g, '-'), `${s.sessionId}.jsonl`);
@@ -196,8 +212,7 @@ function terminalSessions(dir = path.join(CLAUDE_DIR, 'sessions'), startOf = pro
 
 function serverAlive() {
   try {
-    process.kill(readJson(path.join(T3, 'userdata/server-runtime.json')).pid, 0);
-    return true;
+    return isRunning(readJson(path.join(T3, 'userdata/server-runtime.json')).pid);
   } catch {
     return false;
   }

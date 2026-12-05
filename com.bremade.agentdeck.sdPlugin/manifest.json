@@ -13,7 +13,10 @@
   "SDKVersion": 2,
   "Nodejs": { "Version": "24" },
   "Software": { "MinimumVersion": "7.3" },
-  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "mac", "MinimumVersion": "12" }
+  ],
   "Actions": [
     {
       "UUID": "com.bremade.agentdeck.overview",

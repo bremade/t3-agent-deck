@@ -47,13 +47,15 @@ const icon = (name, x, y, color, scale = 1) =>
   `<path transform="translate(${x} ${y}) scale(${scale})" d="${ICONS[name]}" fill="none" stroke="${color}" stroke-width="${scale > 1 ? 2 : 2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const STALE_MS = 15 * 60_000;
+// macOS has no Segoe UI
+const FONT = process.platform === 'darwin' ? 'Helvetica Neue' : 'Segoe UI';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 // Qt SVG takes the whole attribute as one family name: a fallback list silently ends up in a wider default font
 function text(x, y, size, fill, body, { weight = 500, anchor = 'start' } = {}) {
-  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Segoe UI" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(body)}</text>`;
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(body)}</text>`;
 }
 
 // a spark for Claude, the initial in a rounded square for everyone else
